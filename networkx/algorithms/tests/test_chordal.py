@@ -152,9 +152,9 @@ class TestMCS:
         cgc = nx.chordal_graph_cliques
         assert set(cgc(self.connected_chordal_G)) == cliques
 
-    def test_complete_to_chordal_graph(self):
-        fgrg = nx.fast_gnp_random_graph
-        test_graphs = [
+    @pytest.mark.parametrize(
+        "G",
+        (
             nx.barbell_graph(6, 2),
             nx.cycle_graph(15),
             nx.wheel_graph(20),
@@ -162,18 +162,17 @@ class TestMCS:
             nx.ladder_graph(15),
             nx.star_graph(5),
             nx.bull_graph(),
-            fgrg(20, 0.3, seed=1),
-        ]
-        for G in test_graphs:
-            H, a = nx.complete_to_chordal_graph(G)
+            nx.fast_gnp_random_graph(20, 0.3, seed=1),
+        ),
+    )
+    def test_complete_to_chordal_graph(self, G):
+        H, a = nx.complete_to_chordal_graph(G)
+        assert nx.is_chordal(H)
+        assert len(a) == len(H) == len(G)
+        if nx.is_chordal(G):
+            assert nx.utils.graphs_equal(G, H)
+        # Test that the ordering specified by alpha is a perfect elimination
+        # ordering of H
+        for n in sorted(a, key=a.get):
+            H.remove_node(n)
             assert nx.is_chordal(H)
-            assert len(a) == H.number_of_nodes()
-            if nx.is_chordal(G):
-                assert G.number_of_edges() == H.number_of_edges()
-                # Test that the ordering specified by alpha is a perfect
-                # elimination ordering
-                for n in sorted(a, key=a.get):
-                    G.remove_node(n)
-                    assert nx.is_chordal(G)
-            else:
-                assert len(set(a.values())) == H.number_of_nodes()
