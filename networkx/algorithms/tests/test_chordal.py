@@ -187,3 +187,40 @@ class TestMCS:
         H, alpha = nx.complete_to_chordal_graph(G)
         chordalizing_edges = set(H.edges) - set(G.edges)
         assert len(chordalizing_edges) == len(G) - 4
+
+    def test_complete_to_chordal_honeycombed_C5(self):
+        """Test case derived from figure 6 of the Berry et. al. paper
+        (see References section of nx.complete_to_chordal_graph docstring).
+
+        The test case is a graph composed of 3 5-cycles, each cycle sharing one
+        edge with each other cycle and all three sharing a central node. The
+        graph can be visualized as 3 pentagons in a honeycomb-like arrangement.
+
+        A minimum triangulation of this graph is consistent with the triangulation
+        of each of the three 5-cycles, resulting in 6 ([3 C5] * [2 edges per C5] = 6)
+        edges being added."""
+        G = nx.Graph(
+            [
+                (0, 1),
+                (0, 2),
+                (0, 3),
+                (1, 5),
+                (4, 5),
+                (2, 4),
+                (2, 9),
+                (8, 9),
+                (8, 3),
+                (3, 7),
+                (7, 6),
+                (6, 1),
+            ]
+        )
+        assert not nx.is_chordal(G)
+        H, alpha = nx.complete_to_chordal_graph(G)
+        chordalizing_edges = set(H.edges) - set(G.edges)
+        assert len(chordalizing_edges) == 6
+        # Test that the ordering specified by alpha is a perfect elimination
+        # ordering of H
+        for n in sorted(a, key=a.get):
+            H.remove_node(n)
+            assert nx.is_chordal(H)
