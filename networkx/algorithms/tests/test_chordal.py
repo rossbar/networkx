@@ -176,3 +176,14 @@ class TestMCS:
         for n in sorted(a, key=a.get):
             H.remove_node(n)
             assert nx.is_chordal(H)
+
+    @pytest.mark.parametrize("n", range(5, 10))
+    def test_complete_to_chordal_wheel(self, n):
+        """Every cycle involving the 'hub' node is already triangulated, but the
+        cycle defined by the 'rim' (without the 'hub') is not. This is an
+        `CL = len(G) - 1` cycle, which is triangulated by `CL - 3` edges."""
+        G = nx.wheel_graph(n)
+        assert not nx.is_chordal(G)
+        H, alpha = nx.complete_to_chordal_graph(G)
+        chordalizing_edges = set(H.edges) - set(G.edges)
+        assert len(chordalizing_edges) == len(G) - 4
